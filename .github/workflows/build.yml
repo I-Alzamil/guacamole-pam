@@ -20,6 +20,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Maven Central rate-limits the runners' shared addresses (429), most often
+# when the three Java builds all download at once after pom.xml changes and
+# the cache misses: wait and retry rather than fail the build
+env:
+  MAVEN_ARGS: >-
+    -Daether.connector.http.retryHandler.count=5
+    -Daether.connector.http.retryHandler.serviceUnavailable=429,503
+
 jobs:
   build:
     name: Java ${{ matrix.java }}
